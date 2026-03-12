@@ -230,7 +230,9 @@
       border-radius: 14px;
       max-width: 560px;
       width: 100%;
-      overflow: hidden;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
       box-shadow: 0 10px 40px rgba(0,0,0,0.2);
     }
 
@@ -240,10 +242,14 @@
       padding: 18px 24px;
       font-size: 16px;
       font-weight: 700;
+      flex-shrink: 0;
+      border-radius: 14px 14px 0 0;
     }
 
     .result-modal .modal-body {
-      padding: 24px;
+      padding: 16px 24px 8px;
+      overflow-y: auto;
+      flex: 1;
     }
 
     /* 캡쳐 대상 영역 */
@@ -337,9 +343,11 @@
 
     /* 모달 버튼 */
     .modal-actions {
-      padding: 0 24px 20px;
+      padding: 12px 24px 20px;
       display: flex;
       gap: 10px;
+      flex-shrink: 0;
+      border-top: 1px solid #eef0f3;
     }
 
     .btn-capture {
@@ -482,7 +490,7 @@
 <div class="overlay" id="overlay">
   <div class="result-modal">
     <div class="modal-header">📸 체크리스트 결과</div>
-    <div class="modal-body" style="padding:16px 24px 8px;">
+    <div class="modal-body">
 
       <!-- 캡쳐 대상 -->
       <div id="captureArea">
