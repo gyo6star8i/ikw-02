@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>나의 우선순위 결정 체크리스트</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', 'Malgun Gothic', Arial, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      padding: 40px 16px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* 헤더 */
+    .page-header {
+      background: #1a3a5c;
+      color: #fff;
+      padding: 22px 32px;
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .page-header .icon {
+      font-size: 28px;
+    }
+
+    .page-header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .page-header p {
+      font-size: 13px;
+      opacity: 0.75;
+      margin-top: 3px;
+    }
+
+    /* 카드 */
+    .card {
+      background: #fff;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    /* 테이블 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead tr {
+      background: #4a7ab5;
+      color: #fff;
+    }
+
+    thead th {
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    thead th.col-q {
+      text-align: left;
+    }
+
+    thead th.col-no  { width: 56px; }
+    thead th.col-ox  { width: 130px; }
+
+    tbody tr {
+      border-bottom: 1px solid #eef0f3;
+      transition: background 0.15s;
+    }
+
+    tbody tr:nth-child(even) { background: #f7f9fc; }
+    tbody tr:hover           { background: #eef3fb; }
+
+    tbody td {
+      padding: 14px 18px;
+      font-size: 14.5px;
+      color: #222;
+      vertical-align: middle;
+    }
+
+    td.col-no {
+      text-align: center;
+      font-weight: 700;
+      color: #4a7ab5;
+      width: 56px;
+    }
+
+    td.col-ox {
+      text-align: center;
+      width: 130px;
+    }
+
+    /* O / X 버튼 */
+    .ox-group {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .btn-o, .btn-x {
+      width: 42px;
+      height: 36px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.15s;
+      line-height: 1;
+    }
+
+    .btn-o { color: #1a7a3e; }
+    .btn-x { color: #c0392b; }
+
+    .btn-o:hover { border-color: #1a7a3e; background: #eafaf1; }
+    .btn-x:hover { border-color: #c0392b; background: #fdecea; }
+
+    .btn-o.active {
+      background: #1a7a3e;
+      border-color: #1a7a3e;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(26,122,62,0.3);
+    }
+
+    .btn-x.active {
+      background: #c0392b;
+      border-color: #c0392b;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(192,57,43,0.3);
+    }
+
+    /* 진행 상태 */
+    .progress-bar-wrap {
+      padding: 14px 20px 0;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: #e8eaed;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4a7ab5, #2ecc71);
+      border-radius: 3px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    /* 하단 액션 영역 */
+    .footer {
+      padding: 20px 24px;
+      border-top: 1px solid #eef0f3;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .notice {
+      font-size: 13px;
+      color: #888;
+      flex: 1;
+    }
+
+    .notice span {
+      color: #4a7ab5;
+      font-weight: 600;
+    }
+
+    .btn-submit {
+      padding: 11px 28px;
+      background: #4a7ab5;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-submit:hover { background: #3563a0; }
+    .btn-submit:disabled { background: #b0bec5; cursor: not-allowed; }
+
+    /* 결과 오버레이 */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .overlay.show { display: flex; }
+
+    .result-modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 560px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .result-modal .modal-header {
+      background: #1a3a5c;
+      color: #fff;
+      padding: 18px 24px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .result-modal .modal-body {
+      padding: 24px;
+    }
+
+    /* 캡쳐 대상 영역 */
+    #captureArea {
+      background: #fff;
+      padding: 0;
+    }
+
+    .capture-header {
+      background: #1a3a5c;
+      color: #fff;
+      padding: 16px 22px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .capture-date {
+      font-size: 11px;
+      opacity: 0.7;
+      margin-top: 2px;
+    }
+
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .result-table th {
+      background: #4a7ab5;
+      color: #fff;
+      padding: 9px 14px;
+      text-align: center;
+    }
+
+    .result-table th.q-col { text-align: left; }
+
+    .result-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #eee;
+      vertical-align: middle;
+    }
+
+    .result-table tr:nth-child(even) td { background: #f7f9fc; }
+
+    .result-table td.no { text-align: center; font-weight: 700; color: #4a7ab5; width: 36px; }
+    .result-table td.ox { text-align: center; width: 48px; font-weight: 700; font-size: 18px; }
+    .result-table td.ox.o-val { color: #1a7a3e; }
+    .result-table td.ox.x-val { color: #c0392b; }
+    .result-table td.ox.empty { color: #ccc; }
+
+    .summary-box {
+      padding: 14px 22px;
+      background: #f7f9fc;
+      border-top: 2px solid #eee;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .summary-item {
+      text-align: center;
+    }
+
+    .summary-item .val {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .summary-item .lbl {
+      font-size: 11px;
+      color: #888;
+      margin-top: 3px;
+    }
+
+    .val-o { color: #1a7a3e; }
+    .val-x { color: #c0392b; }
+    .val-blank { color: #aaa; }
+
+    .feedback-box {
+      padding: 12px 22px;
+      background: #eef3fb;
+      border-left: 4px solid #4a7ab5;
+      margin: 0 22px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+      color: #1a3a5c;
+      line-height: 1.6;
+    }
+
+    /* 모달 버튼 */
+    .modal-actions {
+      padding: 0 24px 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-capture {
+      flex: 1;
+      padding: 11px;
+      background: #2ecc71;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-capture:hover { background: #27ae60; }
+
+    .btn-close-modal {
+      padding: 11px 20px;
+      background: #f0f2f5;
+      color: #555;
+      border: none;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-close-modal:hover { background: #e0e3e8; }
+
+    /* 이름 입력 */
+    .name-row {
+      padding: 16px 20px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .name-row label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a3a5c;
+      white-space: nowrap;
+    }
+
+    .name-row input {
+      width: 200px;
+      padding: 8px 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .name-row input:focus { border-color: #4a7ab5; }
+    .name-row input.error { border-color: #c0392b; }
+
+    .name-warn {
+      font-size: 12px;
+      color: #c0392b;
+      display: none;
+    }
+
+    /* 캡쳐 헤더 이름 */
+    .capture-name {
+      font-size: 12px;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    /* 경고 */
+    .warn-msg {
+      display: none;
+      color: #c0392b;
+      font-size: 12px;
+      margin-left: 4px;
+    }
+
+    /* 인쇄 스타일 */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .container { max-width: 100%; }
+      .card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="page-header no-print">
+    <div class="icon">📋</div>
+    <div>
+      <h1>나의 우선순위 결정 체크리스트</h1>
+      <p>각 문항을 읽고 자신에게 해당하면 O, 해당하지 않으면 X를 선택하세요.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="name-row no-print">
+      <label for="authorName">✏️ 작성자 이름</label>
+      <input type="text" id="authorName" placeholder="이름을 입력하세요" maxlength="20" />
+      <span class="name-warn" id="nameWarn">이름을 입력해 주세요.</span>
+    </div>
+
+    <div class="progress-bar-wrap no-print">
+      <div class="progress-info">
+        <span>응답 진행률</span>
+        <span id="progressText">0 / 10</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="col-no">No</th>
+          <th class="col-q">질문</th>
+          <th class="col-ox">O / X</th>
+        </tr>
+      </thead>
+      <tbody id="questionBody"></tbody>
+    </table>
+
+    <div class="footer no-print">
+      <div class="notice" id="noticeText">
+        <span id="answeredCount">0</span>개 응답됨 &nbsp;|&nbsp; 전체 10문항
+      </div>
+      <span class="warn-msg" id="warnMsg">⚠ 모든 문항에 응답해 주세요.</span>
+      <button class="btn-submit" id="submitBtn" onclick="submitCheck()">제출 및 캡쳐</button>
+    </div>
+  </div>
+</div>
+
+<!-- 결과 오버레이 -->
+<div class="overlay" id="overlay">
+  <div class="result-modal">
+    <div class="modal-header">📸 체크리스트 결과</div>
+    <div class="modal-body" style="padding:16px 24px 8px;">
+
+      <!-- 캡쳐 대상 -->
+      <div id="captureArea">
+        <div class="capture-header">
+          나의 우선순위 결정 체크리스트
+          <div class="capture-name" id="captureName"></div>
+          <div class="capture-date" id="captureDate"></div>
+        </div>
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th style="width:36px">No</th>
+              <th class="q-col">질문</th>
+              <th style="width:48px">O/X</th>
+            </tr>
+          </thead>
+          <tbody id="resultTableBody"></tbody>
+        </table>
+        <div class="summary-box">
+          <div class="summary-item">
+            <div class="val val-o" id="oCount">-</div>
+            <div class="lbl">O (해당)</div>
+          </div>
+          <div class="summary-item">
+            <div class="val val-x" id="xCount">-</div>
+            <div class="lbl">X (비해당)</div>
+          </div>
+          <div class="summary-item">
+            <div class="val val-blank" id="blankCount">-</div>
+            <div class="lbl">미응답</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-box" id="feedbackBox"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-capture" onclick="doCapture()">📷 이미지로 저장</button>
+      <button class="btn-close-modal" onclick="closeModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  "여러 가지 일을 해야 할 때에는 일의 순서를 정하고 난 다음 시작한다.",
+  "숙제나 시험 공부는 마지막 날까지 미루는 버릇이 있다.",
+  "한 과목 공부에 많은 시간을 보내서 다른 과목을 공부하는데 시간이 모자란다.",
+  "어떤 일을 할 때 그것이 내게 가치 있는 일인가를 생각해본다.",
+  "내가 하는 일의 중요성에 따라 우선 순위를 매기기가 어렵다.",
+  "시간이 남으면 무엇을 해야 할지 잘 모르겠다.",
+  "매일 할일 목록에 우선 순위를 두고 행동한다.",
+  "시험 준비를 할 때 자주 벼락치기를 한다.",
+  "친구들의 부탁 때문에 계획한 공부를 하지 못할 때가 있다.",
+  "계획을 따르기보다는 마음이 내킬 때만 공부한다."
+];
+
+// 답변 배열 (null | 'O' | 'X')
+const answers = Array(questions.length).fill(null);
+
+// 테이블 생성
+function buildTable() {
+  const tbody = document.getElementById('questionBody');
+  tbody.innerHTML = questions.map((q, i) => `
+    <tr id="row-${i}">
+      <td class="col-no">${i + 1}</td>
+      <td>${q}</td>
+      <td class="col-ox">
+        <div class="ox-group">
+          <button class="btn-o" id="o-${i}" onclick="select(${i},'O')">O</button>
+          <button class="btn-x" id="x-${i}" onclick="select(${i},'X')">X</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function select(idx, val) {
+  // 토글 처리
+  if (answers[idx] === val) {
+    answers[idx] = null;
+  } else {
+    answers[idx] = val;
+  }
+  updateButtons(idx);
+  updateProgress();
+}
+
+function updateButtons(idx) {
+  const btnO = document.getElementById(`o-${idx}`);
+  const btnX = document.getElementById(`x-${idx}`);
+  btnO.classList.toggle('active', answers[idx] === 'O');
+  btnX.classList.toggle('active', answers[idx] === 'X');
+}
+
+function updateProgress() {
+  const answered = answers.filter(a => a !== null).length;
+  const pct = (answered / questions.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${answered} / ${questions.length}`;
+  document.getElementById('answeredCount').textContent = answered;
+
+  if (answered === questions.length) {
+    document.getElementById('warnMsg').style.display = 'none';
+  }
+}
+
+function submitCheck() {
+  const nameInput = document.getElementById('authorName');
+  const name = nameInput.value.trim();
+  if (!name) {
+    document.getElementById('nameWarn').style.display = 'inline';
+    nameInput.classList.add('error');
+    nameInput.focus();
+    return;
+  }
+  document.getElementById('nameWarn').style.display = 'none';
+  nameInput.classList.remove('error');
+
+  const answered = answers.filter(a => a !== null).length;
+  if (answered < questions.length) {
+    document.getElementById('warnMsg').style.display = 'inline';
+    const firstBlank = answers.findIndex(a => a === null);
+    document.getElementById(`row-${firstBlank}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  buildResult();
+  document.getElementById('overlay').classList.add('show');
+}
+
+function buildResult() {
+  const oCount = answers.filter(a => a === 'O').length;
+  const xCount = answers.filter(a => a === 'X').length;
+  const blankCount = answers.filter(a => a === null).length;
+
+  // 이름 & 날짜
+  const name = document.getElementById('authorName').value.trim();
+  const now = new Date();
+  document.getElementById('captureName').textContent = `작성자: ${name}`;
+  document.getElementById('captureDate').textContent =
+    `작성일: ${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일`;
+
+  // 결과 테이블
+  const tbody = document.getElementById('resultTableBody');
+  tbody.innerHTML = questions.map((q, i) => {
+    const val = answers[i];
+    const cls = val === 'O' ? 'o-val' : val === 'X' ? 'x-val' : 'empty';
+    const disp = val || '–';
+    return `<tr>
+      <td class="no">${i+1}</td>
+      <td style="font-size:13px">${q}</td>
+      <td class="ox ${cls}">${disp}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('oCount').textContent = oCount;
+  document.getElementById('xCount').textContent = xCount;
+  document.getElementById('blankCount').textContent = blankCount;
+
+  // 피드백
+  let msg = '';
+  if (oCount <= 3) {
+    msg = '우선순위 결정 능력이 매우 우수합니다! 계획적이고 체계적인 학습 습관을 잘 유지하고 있어요. 현재의 좋은 습관을 꾸준히 이어가세요.';
+  } else if (oCount <= 6) {
+    msg = '우선순위 결정에 어느 정도 어려움을 겪고 있습니다. 할일 목록 작성과 중요도·긴급도 구분 연습을 통해 더 체계적인 계획 습관을 만들어 보세요.';
+  } else {
+    msg = '우선순위 결정과 시간 관리에 큰 어려움을 겪고 있습니다. 매일 3가지 우선 과제를 먼저 정하는 것부터 시작해 보세요. 작은 실천이 큰 변화를 만들어냅니다!';
+  }
+  document.getElementById('feedbackBox').textContent = `💡 결과 해석: ${msg}`;
+}
+
+function doCapture() {
+  const area = document.getElementById('captureArea');
+  html2canvas(area, {
+    scale: 2,
+    backgroundColor: '#ffffff',
+    useCORS: true
+  }).then(canvas => {
+    const link = document.createElement('a');
+    const name = document.getElementById('authorName').value.trim();
+    const dateStr = new Date().toLocaleDateString('ko-KR').replace(/\. /g,'-').replace('.','');
+    link.download = `우선순위체크리스트_${name}_${dateStr}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// 오버레이 바깥 클릭 시 닫기
+document.getElementById('overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+buildTable();
+</script>
+</body>
+</html>
